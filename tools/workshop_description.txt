@@ -1,5 +1,5 @@
 [h1]Coop Balance[/h1]
-Makes co-op fairer: your partner no longer pays for your character's drawbacks, and the Random button stops forcing very hard characters on the team.
+Makes co-op fairer: your partner no longer pays for your character's drawbacks (materials malus, enemy buffs).
 
 [h2]1. Fair materials in co-op[/h2]
 [b]The problem:[/b] in co-op, Brotato does not apply each character's materials modifier to its own player. It [b]averages[/b] the modifiers of all players and then splits every material evenly. So if you play [b]Farmer[/b] (-50% materials) with a partner who has no malus, [b]both[/b] of you end up at -25%. Your partner pays half of a drawback they never chose.
@@ -19,15 +19,19 @@ Makes co-op fairer: your partner no longer pays for your character's drawbacks, 
 [/list]
 A small overlay at the top of the screen (right of the wave timer) shows the extra materials each player receives during co-op waves, e.g. "enemies  P1 +0%  P2 +33%".
 
-[h2]2. Smarter Random character button[/h2]
-The Random button no longer picks these characters (you can still pick them yourself):
-[list]
-[*][b]In co-op: characters that make the game much harder for both players[/b]: Jack (+175% enemy health, +35% enemy damage), Diver (+200% enemy health), Chef (+100% enemy health). Curious, Captain and Droid only add a small enemy buff, so they stay in the draw.
-[*][b]In solo and co-op: characters that already beat Nightmare on the selected map[/b], so Random helps you discover new ones. With the map on Random, a character is skipped only if it beat Nightmare on every map.
-[/list]
-If a filter would leave no character to draw from, it is ignored for that draw.
+[h2]2. Averaged enemy buffs in co-op[/h2]
+In vanilla co-op, the enemy health and damage buffs of all characters are [b]added up[/b]: Jack (+175% enemy health) with Diver (+200%) gives +375% enemy health for both players. With the mod, enemies get the [b]average[/b] of the players' buffs instead:
+[table]
+[tr][th][/th][th]Diver + no buff[/th][th]+200% and +100%[/th][th]Jack + Diver[/th][/tr]
+[tr][td]Vanilla[/td][td]+200%[/td][td]+300%[/td][td]+375%[/td][/tr]
+[tr][td]With Coop Balance[/td][td][b]+100%[/b][/td][td][b]+150%[/b][/td][td][b]+187.5%[/b][/td][/tr]
+[/table]
+Works for every enemy health / enemy damage effect (Jack, Diver, Chef, Curious, Captain, Droid, items). Danger level, co-op and endless scaling are unchanged. The overlay shows the averaged value next to the vanilla one. No effect in solo.
 
-[h2]3. Long item descriptions scroll by themselves[/h2]
+[h2]3. Smarter Random character button[/h2]
+The Random button skips the characters that already beat Nightmare on the selected map (solo and co-op), so it helps you discover new ones. With the map on Random, a character is skipped only if it beat Nightmare on every map. If that leaves no character to draw from, the filter is ignored for that draw.
+
+[h2]4. Long item descriptions scroll by themselves[/h2]
 Playing through a remote screen share where the mouse wheel and the cursor do not get through? A shop item description longer than its card now scrolls on its own: short pause at the top, slow scroll down, pause at the bottom, back up, and again. No input needed. The right stick still scrolls by hand.
 
 [h2]Info[/h2]

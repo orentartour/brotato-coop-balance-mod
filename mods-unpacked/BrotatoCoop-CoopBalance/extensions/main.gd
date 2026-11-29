@@ -36,9 +36,52 @@ var _cf_hud_timer: float = 0.0
 # by itself (multilevel call): NEVER call ._ready() / ._process() here, or the
 # vanilla Main runs twice (double signal connections, broken waves).
 func _ready() -> void:
+	# Vanilla _ready (run before this one) has just cleared EntityService's
+	# per-wave factor cache. The deferred call is a safety net in case of a
+	# different call order; the rescale is idempotent.
+	if CF_CONFIG.AVERAGE_ENEMY_BUFFS and RunData.get_player_count() > 1:
+		_cf_average_enemy_buffs()
+		call_deferred("_cf_average_enemy_buffs", false)
 	# Overlay in co-op only (no compensation in solo).
 	if CF_CONFIG.SHOW_DEBUG_HUD and RunData.get_player_count() > 1:
 		_cf_create_hud()
+
+
+# Co-op: vanilla SUMS the enemy_health / enemy_damage stats of all players
+# (Jack +175 % and Diver +200 % -> enemies +375 % for both). Here the effects
+# part of EntityService's cached factor is replaced by the AVERAGE over all
+# players (-> +187.5 %; Diver alone with a partner without buff -> +100 %).
+# Danger, co-op, accessibility and endless factors are kept as vanilla.
+var _cf_enemy_buff_text: = ""
+
+func _cf_average_enemy_buffs(log_it: bool = true) -> void:
+	var nb_players: int = RunData.get_player_count()
+	var parts: = []
+	for stat_name in CF_CONFIG.AVERAGED_ENEMY_STATS:
+		var hsh: int = Keys.generate_hash(stat_name)
+		var sum: float = Utils.sum_all_player_stats(hsh)
+		if sum == 0.0:
+			continue
+		# Let vanilla compute its full factor, then swap the effects part.
+		EntityService.factor_cache.erase(hsh)
+		if hsh == Keys.enemy_health_hash:
+			var _h = EntityService.get_final_enemy_health(100)
+		elif hsh == Keys.enemy_damage_hash:
+			var _d = EntityService.get_final_enemy_damage(100.0)
+		else:
+			continue
+		var vanilla = EntityService.factor_cache.get(hsh)
+		if vanilla == null:
+			continue
+		var avg: float = sum / nb_players
+		var sum_factor: float = max(0.01, 1.0 + sum / 100.0)
+		var avg_factor: float = max(0.01, 1.0 + avg / 100.0)
+		EntityService.factor_cache[hsh] = vanilla / sum_factor * avg_factor
+		parts.push_back("%s %s%d%% (vanilla %s%d%%)" % [stat_name.replace("enemy_", "enemy "),
+			"+" if avg >= 0 else "", int(round(avg)), "+" if sum >= 0 else "", int(round(sum))])
+	_cf_enemy_buff_text = PoolStringArray(parts).join(", ")
+	if log_it and not parts.empty():
+		ModLoaderLog.info("Wave %d: averaged enemy buffs: %s" % [RunData.current_wave, _cf_enemy_buff_text], CF_MOD_ID)
 
 
 func _process(delta: float) -> void:
@@ -83,6 +126,8 @@ func _cf_update_hud() -> void:
 	var lines: = ["Coop Balance" + (" (strict)" if CF_CONFIG.STRICT_OWN_MALUS else "")]
 	lines.push_back(_cf_hud_line("enemies", EntityType.ENEMY, nb_players))
 	lines.push_back(_cf_hud_line("trees", EntityType.NEUTRAL, nb_players))
+	if _cf_enemy_buff_text != "":
+		lines.push_back(_cf_enemy_buff_text)
 	_cf_hud_label.text = PoolStringArray(lines).join("\n")
 
 
@@ -104,7 +149,7 @@ func on_gold_picked_up(gold: Node, player_index: int) -> void:
 	var nb_players: int = RunData.get_player_count()
 	# Same early exits as vanilla: already picked up, or not picked by a player
 	# (end of wave -> bonus gold, evil mob...). Solo: nothing to do.
-	if nb_players <= 1 or player_index < 0 or not is_instance_valid(gold) or gold.already_picked_up:
+	if not CF_CONFIG.ENABLE_GOLD_COMPENSATION or nb_players <= 1 or player_index < 0 or not is_instance_valid(gold) or gold.already_picked_up:
 		.on_gold_picked_up(gold, player_index)
 		return
 

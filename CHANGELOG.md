@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.0
+- Co-op: enemy health and damage buffs from characters (Jack, Diver, Chef,
+  Curious, Captain, Droid...) are now averaged between players instead of
+  added up. Two players at +200 % and +100 % enemy health: enemies get +150 %
+  (vanilla: +300 %). One Diver with a partner without buff: +100 %.
+  Danger, co-op and endless scaling are unchanged. Overlay shows the result.
+- The Random button no longer skips Jack, Diver and Chef in co-op (their buff
+  is now halved by the average). The "already beat Nightmare" filter stays.
+
 ## 1.5.0
 - Long shop item descriptions now scroll by themselves (pause at the top, slow
   scroll down, pause at the bottom, back up, repeat), with no input needed.

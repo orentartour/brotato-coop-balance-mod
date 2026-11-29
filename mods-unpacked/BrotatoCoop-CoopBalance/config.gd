@@ -23,9 +23,20 @@ const DEBUG_LOG = false
 # materials each player gets on top of vanilla, for enemy and tree drops.
 const SHOW_DEBUG_HUD = true
 
+# --- Feature 1b: averaged enemy buffs in co-op ----------------------------
+# Vanilla adds up the enemy health / damage buffs of all players (Jack +175 %
+# with Diver +200 % -> +375 % enemy health). With this on, enemies get the
+# AVERAGE of the players' buffs instead (+187.5 %; Diver with a partner
+# without buff -> +100 %). Danger, co-op and endless scaling are unchanged.
+const AVERAGE_ENEMY_BUFFS = true
+const AVERAGED_ENEMY_STATS = ["enemy_health", "enemy_damage"]
+
 # --- Feature 2: filter for the "Random" character button ------------------
 
-const ENABLE_RANDOM_FILTER = true
+# Enemy-buff filter (co-op). Off since v1.6.0: the buffs are averaged instead
+# (see AVERAGE_ENEMY_BUFFS), so Jack, Diver and Chef are back in the draw.
+# The "already beaten" filter below is independent of this switch.
+const ENABLE_RANDOM_FILTER = false
 
 # The Random button also skips characters that already beat this danger level
 # (or higher) on the selected map. 6 = Nightmare, 5 = Danger 5, 0 = off.

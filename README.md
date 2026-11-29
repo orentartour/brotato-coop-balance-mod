@@ -6,9 +6,11 @@ A small mod that makes Brotato co-op fairer.
 
 - **Fair materials.** In vanilla co-op, if one player picks a character with
   a materials malus, the partner loses materials too. This mod fixes that.
-- **Smarter Random button.** The Random character button no longer picks
-  characters that make co-op much harder, or characters you've already beaten
-  Nightmare with on that map.
+- **Averaged enemy buffs.** In co-op, the enemy health/damage buffs of the
+  characters (Jack, Diver, Chef...) are averaged between players instead of
+  added up.
+- **Smarter Random button.** The Random character button skips characters
+  you've already beaten Nightmare with on that map.
 - **Long item descriptions scroll by themselves.** For remote play (screen
   share) where neither the mouse wheel nor the cursor reaches the game.
 
@@ -66,24 +68,31 @@ During co-op waves, a small block at the top of the screen (right of the wave
 timer) shows the extra materials each player receives, for enemy drops and for
 tree drops, e.g. `enemies  P1 +0%  P2 +33%`.
 
-## 2. Smarter Random character button
+## 2. Averaged enemy buffs in co-op
 
-The Random button draws a character for you. The mod removes two kinds of
-characters from that draw. They all stay selectable manually.
+Vanilla co-op **adds up** the `enemy_health` and `enemy_damage` stats of all
+players: Jack (+175 % enemy health) with Diver (+200 %) means +375 % enemy
+health for both. The mod replaces that sum with the **average** over all
+players:
 
-**Characters that make co-op much harder (co-op only).** Some characters
-buff the enemies for both players. A random draw shouldn't force that on
-your partner:
+| | Diver + no buff | +200 % and +100 % | Jack + Diver |
+|---|---|---|---|
+| Vanilla | +200 % | +300 % | +375 % |
+| With Coop Balance | **+100 %** | **+150 %** | **+187.5 %** |
 
-| Excluded | Why |
-|---|---|
-| Jack | +175 % enemy health, +35 % enemy damage |
-| Diver | +200 % enemy health |
-| Chef | +100 % enemy health |
+Only the character/item effects part of the enemy scaling changes; danger,
+co-op, accessibility and endless factors stay vanilla. The factor is set at
+the start of every wave (vanilla also refreshes it once per wave). The overlay
+shows e.g. `enemy health +100% (vanilla +200%)`. No effect in solo.
 
-Curious (+25 % enemy health), Captain (+2 % enemy health and damage per
-wave) and Droid (+5 % enemy damage per level) only add a small buff, so they
-stay in the draw.
+## 3. Smarter Random character button
+
+The Random button draws a character for you. The mod removes from that draw
+the characters you've already finished. They stay selectable manually.
+
+Before 1.6.0, the Random button also skipped Jack, Diver and Chef in co-op;
+with the averaged buffs this is no longer needed (`ENABLE_RANDOM_FILTER`,
+now `false`, brings it back).
 
 **Characters that already beat Nightmare on the selected map (solo and
 co-op).** Random is a good way to discover characters, so the mod skips the
@@ -94,7 +103,7 @@ map.
 If a filter would leave no character to draw from, it is ignored for that
 draw.
 
-## 3. Long item descriptions scroll by themselves
+## 4. Long item descriptions scroll by themselves
 
 Long shop item descriptions are cut and normally scroll with the mouse wheel
 or the right stick. When playing through a remote screen share, neither the
@@ -116,7 +125,9 @@ Settings are in
 | `STRICT_OWN_MALUS` | `false` | `true`: each player fully suffers their own malus (the malus carrier gets less than vanilla) |
 | `SHOW_DEBUG_HUD` | `true` | Co-op overlay |
 | `DEBUG_LOG` | `false` | Log every compensated pickup |
-| `ENABLE_RANDOM_FILTER` | `true` | Skip enemy-buffing characters in co-op Random |
+| `AVERAGE_ENEMY_BUFFS` | `true` | Average enemy health/damage buffs between players in co-op |
+| `AVERAGED_ENEMY_STATS` | `enemy_health`, `enemy_damage` | Stats averaged |
+| `ENABLE_RANDOM_FILTER` | `false` | Skip enemy-buffing characters in co-op Random |
 | `RANDOM_EXCLUDED_EFFECT_KEYS` | `enemy_health`, `enemy_damage` | Effects that get a character skipped |
 | `RANDOM_EFFECT_FILTER_WHITELIST` | Droid, Captain, Curious | Characters kept despite such an effect |
 | `RANDOM_EXCLUDE_BEATEN_DIFFICULTY` | `6` | Skip characters that beat this danger on the map (0 = off) |
@@ -143,7 +154,7 @@ To check that the mod loaded, look for `CoopBalance loaded` in
 ## Compatibility
 
 - Made for Brotato 1.2.0.3 with ModLoader 6.3.
-- Extends `main.gd` (`get_gold_value`, `on_gold_picked_up`), the materials
+- Extends `main.gd` (`_ready`, `get_gold_value`, `on_gold_picked_up`), the materials
   item (`drop`) and the character selection screen (`_on_element_pressed`).
   Other mods that extend the same functions should still work, as the mod
   always calls the original code.
